@@ -107,6 +107,7 @@ export default function CreateListScreen() {
       });
       targetId = existingList.id;
     } else {
+      // 장보기 목록의 ID를 생성한다.
       targetId = createList({
         title: trimmedTitle,
         items: items.map((i) => ({
@@ -162,12 +163,14 @@ export default function CreateListScreen() {
               variant="secondary"
               size="sm"
               onPress={() => saveAndNavigate(false)}
+              disabled={items.length === 0 ? true : false}
             />
             <Button
               label="장보기 시작"
               variant="primary"
               size="sm"
               onPress={() => saveAndNavigate(true)}
+              disabled={items.length === 0 ? true : false}
             />
           </View>
         </View>

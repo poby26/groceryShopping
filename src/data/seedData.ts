@@ -11,7 +11,7 @@
 import type { ShoppingList } from '../types/grocery';
 
 /** 샘플 데이터 활성화 여부 플래그 (배포 전 false로 변경 또는 파일 삭제) */
-export const ENABLE_SEED_DATA = true;
+export const ENABLE_SEED_DATA = false;
 
 /** 현재 시각 기준으로 N일 전의 ISO 타임스탬프를 생성합니다. */
 function daysAgoIso(daysAgo: number, hour = 16, minute = 20): string {

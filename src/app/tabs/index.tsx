@@ -87,7 +87,7 @@ export default function HomeScreen() {
       ? '이번 주 장보기 지출'
       : period === 'monthly'
         ? `${now.getMonth() + 1}월 장보기 지출`
-        : `${now.getFullYear()}년 누적 지출`;
+        : `${now.getFullYear()}년 장보기 지출`;
 
   return (
     <ScreenLayout

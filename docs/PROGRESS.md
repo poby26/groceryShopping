@@ -1,7 +1,7 @@
 # 📋 [오늘장보기] 프로젝트 인수인계 및 진행 내역 지침서 (PROGRESS.md)
 
-> **문서 버전**: v1.1.0  
-> **최종 갱신일**: 2026년 11월 26일  
+> **문서 버전**: v1.2.0  
+> **최종 갱신일**: 2026년 12월 1일  
 > **프로젝트 경로**: `<workspace>/groceryShopping` (예: `d:\workspace\groceryShopping`, `c:\dev\workspace\groceryShopping` 등 PC별 클론 경로)  
 > **Git 원격 저장소**: `https://github.com/poby26/groceryShopping.git` (기본 브랜치: `master`, 로그인 계정: `poby26`)  
 > **문서 목적**: 사무실, 자택 등 서로 다른 PC의 **Antigravity 에이전트**가 프로젝트 컨텍스트를 즉시 100% 복원하여 끊김 없이 작업을 이어가도록 안내하며, **사용자**가 프로젝트 진행 현황과 아키텍처를 한눈에 확인할 수 있도록 지원합니다.
@@ -77,7 +77,7 @@
 | `홈 - 오늘장보기` | `node_15236273331104572632` | [`src/app/tabs/index.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/index.tsx) | 주간/월간/연간 요약, 새 장보기 작성, 예정 목록 |
 | `장보기 목록 작성` | `node_12967649652847261007` | [`src/app/create/index.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/create/index.tsx) | 장보기 이름, 품목 추가/삭제, 예상 총액 |
 | `장보기 진행` | `node_8595984325034494641` | [`src/app/shopping/[id].tsx`](file:///c:/dev/workspace/groceryShopping/src/app/shopping/[id].tsx) | 체크리스트, 실구매가/새 품목 모달, 결제 정산 |
-| `장보기 이력` | `node_11714906081935503311` | [`src/app/tabs/history.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/history.tsx) | 전체/주간/월간/연간(월별) 완료 이력 조회 |
+| `장보기 이력` | `node_11714906081935503311` | [`src/app/tabs/history.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/history.tsx) | 전체/주간/월간/연간 완료 이력 조회 |
 | `장보기 상세` | `node_1249847352511554731` | [`src/app/history/[id].tsx`](file:///c:/dev/workspace/groceryShopping/src/app/history/[id].tsx) | 영수증 요약 및 구매/미구매 품목 상세 |
 
 - **향후 신규 화면 추가 및 디자인 수정 시 표준 워크플로우**:
@@ -114,7 +114,7 @@
 | **로컬 저장소 영속화** | 서버 동기화 전 단계로 기기 내 오프라인 동작을 보장하기 위해 `Zustand` + `AsyncStorage` (`oneul-jangbogi-storage-v1`) 적용 | [`useGroceryStore.ts`](file:///c:/dev/workspace/groceryShopping/src/store/useGroceryStore.ts) |
 | **정산 & 통계 계산** | 주간(월요일 00:00 시작)·월간·연간 기간 판정, 체크 품목 합산, 전월 대비 증감, 최다 방문 장소, 연간 월별 그룹핑을 순수 함수로 분리 | [`calculations.ts`](file:///c:/dev/workspace/groceryShopping/src/utils/calculations.ts) |
 | **모바일 / 웹 Alert 호환** | `react-native-web`에서 `Alert.alert`가 동작하지 않는 문제를 해결하기 위해 `Platform.OS === 'web'`일 때 `window.alert`/`window.confirm`으로 자동 분기 | [`alert.ts`](file:///c:/dev/workspace/groceryShopping/src/utils/alert.ts) |
-| **샘플 데이터 격리** | 초기 확인용 예시 데이터(`ENABLE_SEED_DATA = true`)를 단일 파일로 격리. 제거 시 플래그를 `false`로 바꾸거나 파일 삭제 후 스토어 초기값을 `[]`로 변경 | [`seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts) |
+| **샘플 데이터 격리** | 초기 확인용 예시 데이터(`ENABLE_SEED_DATA = false`)를 단일 파일로 격리. 필요 시 플래그 전환만으로 켜거나 파일 삭제 후 스토어 초기값을 `[]`로 정리 가능 | [`seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts) |
 
 ---
 
@@ -168,6 +168,14 @@
 ### ✅ [11단계] 홈 화면 예정된 장보기 삭제 기능 구현 완료
 - [`src/app/tabs/index.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/index.tsx)의 예정된 장보기 카드 상단에 삭제 아이콘 버튼(`delete-outline`)을 추가하고, [`showConfirm`](file:///c:/dev/workspace/groceryShopping/src/utils/alert.ts) 확인 다이얼로그 후 `deleteList`가 실행되도록 연결했습니다.
 
+### ✅ [12단계] 화면 세부 UX 보완 및 샘플 데이터 비활성화 완료
+- **홈 ([`src/app/tabs/index.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/index.tsx))**: 연간 요약 카드 제목을 `YYYY년 장보기 지출`로 통일했습니다.
+- **목록 작성/수정 ([`src/app/create/index.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/create/index.tsx))**: 담긴 품목이 없을 때(`items.length === 0`) 하단 `저장하기`·`장보기 시작` 버튼을 비활성화(`disabled`) 처리했습니다.
+- **장보기 이력 ([`src/app/tabs/history.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/history.tsx))**:
+  - 이력 카드에 목록 전체 품목 수 대신 실제 구매 완료 수(`{purchasedCount}개 구매`)를 표시하도록 변경했습니다.
+  - `'연간'` 탭에서도 월별 집계 카드 대신 전체·주간·월간과 동일한 개별 장보기 카드를 표시하도록 통일했습니다.
+- **샘플 데이터 ([`src/data/seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts))**: `ENABLE_SEED_DATA`를 `false`로 전환해 초기 샘플 데이터를 비활성화했습니다.
+
 ---
 
 ## 🚀 5. 앞으로 남은 작업 로드맵 (Upcoming Roadmap)
@@ -180,7 +188,8 @@
 - 완료된 장보기 이력 **삭제** 또는 **"다시 장보기(목록 복제)"** 편의 기능 검토
 
 ### 🎯 [2순위] 샘플 데이터(`seedData.ts`) 완전 제거
-- 기능 동작 검증이 끝난 뒤 [`src/data/seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts)를 제거(또는 `ENABLE_SEED_DATA = false`)하고, 최초 빈 상태(Empty State) UX 점검
+- [x] `ENABLE_SEED_DATA = false` 전환으로 초기 샘플 데이터 비활성화 ([`src/data/seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts))
+- 최초 빈 상태(Empty State) UX 점검 후 필요 시 `seedData.ts` 파일 최종 삭제 정리
 
 ### 🎯 [3순위] Android / iOS 실기기 테스트 및 배포 빌드 준비
 - `assets/` 내 공식 앱 아이콘(`icon.png`, `android-icon-*`) 및 스플래시 이미지 커스터마이징

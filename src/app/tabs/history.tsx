@@ -1,7 +1,7 @@
 /**
  * @file tabs/history.tsx
  * @description '장보기 이력' 화면입니다.
- * 전체 / 주간 / 월간 / 연간 필터 탭에 따라 완료된 장보기 요약과 목록(연간 탭은 월별 집계)을 보여줍니다.
+ * 전체 / 주간 / 월간 / 연간 필터 탭에 따라 완료된 장보기 요약과 목록을 보여줍니다.
  */
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -21,7 +21,6 @@ import {
   filterCompletedListsByPeriod,
   getListFinalDiscount,
   getListFinalPaid,
-  groupCompletedListsByMonth,
 } from '../../utils/calculations';
 import {
   formatDiscountKRW,
@@ -61,15 +60,11 @@ export default function HistoryScreen() {
     [lists, filter, now]
   );
 
-  const monthlyGroups = useMemo(
-    () => groupCompletedListsByMonth(lists, now.getFullYear()),
-    [lists, now]
-  );
-
   /** 완료된 장보기 1건 카드 (탭 시 영수증 상세 화면으로 이동) */
   const renderHistoryItemCard = (item: ShoppingList) => {
     const paid = getListFinalPaid(item);
     const discount = getListFinalDiscount(item);
+    const purchasedCount = item.items.filter((i) => i.checked).length;
     const dateIso = item.completedAt ?? item.updatedAt;
 
     return (
@@ -89,7 +84,7 @@ export default function HistoryScreen() {
             {item.title}
           </Text>
           <Text style={[typography.bodyMd, tabularNums, commonStyles.textMuted]}>
-            {formatDotDate(dateIso)} · {item.items.length}개 품목
+            {formatDotDate(dateIso)} · {purchasedCount}개 구매
           </Text>
         </View>
         <View style={styles.historyRight}>
@@ -264,83 +259,10 @@ export default function HistoryScreen() {
                     ? '월간 장보기 목록'
                     : '연간 장보기 목록'
               }
-              rightText={
-                filter === 'yearly'
-                  ? `${now.getFullYear()}년`
-                  : `${filteredCompleted.length}건`
-              }
+              rightText={`${filteredCompleted.length}건`}
             />
 
-            {filter === 'yearly' ? (
-              monthlyGroups.length === 0 ? (
-                <Card style={commonStyles.emptyCard}>
-                  <Text style={[typography.bodyMd, commonStyles.textMuted]}>
-                    올해 완료된 장보기 기록이 없어요.
-                  </Text>
-                </Card>
-              ) : (
-                <View style={styles.listStack}>
-                  {monthlyGroups.map((group) => (
-                    <Pressable
-                      key={`${group.year}-${group.month}`}
-                      onPress={() =>
-                        flow.openHistoryDetail(group.latestListId)
-                      }
-                      style={({ pressed }) => [
-                        styles.historyCard,
-                        pressed && styles.historyCardPressed,
-                      ]}
-                    >
-                      <View style={styles.historyLeft}>
-                        <Text
-                          style={[typography.titleMd, commonStyles.textOnSurface]}
-                        >
-                          {group.label}
-                        </Text>
-                        <Text
-                          style={[
-                            typography.bodyMd,
-                            tabularNums,
-                            commonStyles.textMuted,
-                          ]}
-                        >
-                          총 {group.tripCount}회 완료
-                        </Text>
-                      </View>
-                      <View style={styles.historyRight}>
-                        <View style={styles.amountCol}>
-                          <Text
-                            style={[
-                              typography.titleMd,
-                              tabularNums,
-                              commonStyles.textOnSurface,
-                            ]}
-                          >
-                            {formatKRW(group.totalSpent)}
-                          </Text>
-                          {group.totalDiscount > 0 ? (
-                            <Text
-                              style={[
-                                typography.labelSm,
-                                tabularNums,
-                                commonStyles.textSecondary,
-                              ]}
-                            >
-                              할인 {formatDiscountKRW(group.totalDiscount)}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <MaterialIcons
-                          name="chevron-right"
-                          size={20}
-                          color={theme.outline}
-                        />
-                      </View>
-                    </Pressable>
-                  ))}
-                </View>
-              )
-            ) : filteredCompleted.length === 0 ? (
+            {filteredCompleted.length === 0 ? (
               <Card style={commonStyles.emptyCard}>
                 <Text style={[typography.bodyMd, commonStyles.textMuted]}>
                   해당 기간의 완료된 장보기 기록이 없어요.
