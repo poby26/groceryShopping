@@ -15,10 +15,9 @@
     "android": {
       "package": "com.oneuljangbogi.app",
       "adaptiveIcon": {
-        "backgroundColor": "#F4FBF4",
+        "backgroundColor": "#A7C7A2",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundImage": "./assets/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -30,6 +29,17 @@
       "expo-router",
       "expo-font",
       "expo-splash-screen"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ebc18286-d2ee-4d6e-af12-d8cfbb72e4c7"
+      }
+    },
+    "owner": "poby26"
   }
 }
