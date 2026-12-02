@@ -110,7 +110,7 @@ export function ItemPriceModal({
         label="할인금액"
         numeric
         suffix="원"
-        value={discountText}
+        value={parseNumericInput(discountText) > 0 ? discountText : ''}
         onChangeText={handleDiscountChange}
         placeholder="0"
       />

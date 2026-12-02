@@ -22,6 +22,7 @@ import {
   theme,
   typography,
 } from '../../theme/tokens';
+import { sanitizeNumericText } from '../../utils/format';
 
 /** InputField 컴포넌트 Props (TextInputProps의 style은 containerStyle과 충돌 방지를 위해 제외) */
 interface InputFieldProps extends Omit<TextInputProps, 'style'> {
@@ -51,10 +52,17 @@ export function InputField({
   containerStyle,
   onFocus,
   onBlur,
+  onChangeText,
   ...rest
 }: InputFieldProps) {
   // 입력창 포커스 여부 추적 (포커스 시 테두리 색상을 primary로 전환)
   const [focused, setFocused] = useState(false);
+
+  /** 숫자 전용 필드일 경우 선행 0('0500' → '500') 및 비숫자 문자를 제거한 뒤 전달 */
+  const handleChangeText = (text: string) => {
+    if (!onChangeText) return;
+    onChangeText(numeric ? sanitizeNumericText(text) : text);
+  };
 
   return (
     <View style={[styles.wrapper, containerStyle]}>
@@ -80,6 +88,7 @@ export function InputField({
         <TextInput
           placeholderTextColor={theme.outline}
           keyboardType={numeric ? 'number-pad' : rest.keyboardType}
+          onChangeText={handleChangeText}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -134,9 +143,13 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minWidth: 0, // 웹/Flex 환경에서 긴 텍스트가 컨테이너 밖으로 넘치지 않도록 최소 너비 0 지정
-    ...typography.bodyMd,
+    fontFamily: typography.bodyMd.fontFamily,
+    fontSize: typography.bodyMd.fontSize,
     color: theme.onSurface,
-    paddingVertical: spacing.sm,
+    // Android EditText에서 고정 lineHeight + includeFontPadding으로 인한 상단 잘림 및 위로 쏠림 방지
+    includeFontPadding: false,
+    textAlignVertical: 'center',
+    paddingVertical: Platform.OS === 'android' ? 0 : spacing.sm,
   },
   numericInput: {
     ...tabularNums,

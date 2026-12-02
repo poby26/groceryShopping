@@ -59,6 +59,16 @@ export function formatDotDateTime(isoString: string): string {
   return `${datePart} ${period} ${hours12}:${minutes}`;
 }
 
+/**
+ * 숫자 입력창의 문자열을 정규화합니다.
+ * - 숫자 이외의 문자를 제거하고, '0500'·'00'처럼 불필요한 선행 0을 제거합니다.
+ * - 빈 문자열('')과 단독 '0'은 그대로 유지합니다.
+ */
+export function sanitizeNumericText(text: string): string {
+  const digits = text.replace(/[^0-9]/g, '');
+  return digits.replace(/^0+(?=\d)/, '');
+}
+
 /** 사용자 텍스트 입력에서 숫자만 추출해 0 이상의 정수로 변환합니다. */
 export function parseNumericInput(text: string): number {
   const digits = text.replace(/[^0-9]/g, '');
