@@ -1,7 +1,8 @@
 /**
  * @file history/[id].tsx
  * @description '장보기 상세' 영수증 화면입니다.
- * 완료된 장보기의 예상 금액·할인 금액·최종 결제금액 요약과 구매 완료/미구매 품목 내역을 표시합니다.
+ * 완료된 장보기의 실제 판매금액·할인 금액·최종 결제금액 요약과 구매 완료/미구매 품목 내역을 표시하며,
+ * 실수로 완료 처리한 경우 하단 '완료 취소' 버튼으로 장보는 중 상태로 되돌릴 수 있습니다.
  */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -21,15 +22,16 @@ import { spacing, tabularNums, theme, typography } from '../../theme/tokens';
 import {
   getItemEstimatedTotal,
   getItemFinalPrice,
-  getListEstimatedTotal,
   getListFinalDiscount,
   getListFinalPaid,
+  getListFinalSalePrice,
 } from '../../utils/calculations';
 import {
   formatDiscountKRW,
   formatDotDateTime,
   formatKRW,
 } from '../../utils/format';
+import { showConfirm } from '../../utils/alert';
 
 export default function HistoryDetailScreen() {
   const flow = useAppFlow();
@@ -54,10 +56,20 @@ export default function HistoryDetailScreen() {
     );
   }
 
-  const estimatedTotal = getListEstimatedTotal(list);
+  const finalSalePrice = getListFinalSalePrice(list);
   const finalPaid = getListFinalPaid(list);
   const finalDiscount = getListFinalDiscount(list);
   const purchasedCount = list.items.filter((i) => i.checked).length;
+
+  /** 실수로 완료된 장보기를 다시 장보는 중 상태로 되돌립니다. */
+  const handleCancelComplete = () => {
+    showConfirm(
+      '장보기 완료를 취소할까요?',
+      '장보는 중 상태로 돌아가며, 장보기 진행 화면에서 이어서 수정할 수 있어요.',
+      () => flow.reopenShoppingFlow(list.id),
+      '완료 취소'
+    );
+  };
 
   return (
     <ScreenLayout
@@ -69,6 +81,19 @@ export default function HistoryDetailScreen() {
         badgeTone: 'primary',
         onBack: flow.goBack,
       }}
+      footer={
+        list.status === 'completed' ? (
+          <View style={commonStyles.bottomBar}>
+            <Button
+              label="완료 취소"
+              icon="undo"
+              variant="secondary"
+              fullWidth
+              onPress={handleCancelComplete}
+            />
+          </View>
+        ) : undefined
+      }
     >
       {/* 영수증 요약 카드 */}
       <Card style={styles.receiptCard}>
@@ -87,7 +112,7 @@ export default function HistoryDetailScreen() {
         <View style={[styles.summaryRows, commonStyles.rowBorder]}>
           <View style={styles.summaryRow}>
             <Text style={[typography.bodyMd, commonStyles.textMuted]}>
-              예상 금액
+              판매 금액
             </Text>
             <Text
               style={[
@@ -96,7 +121,7 @@ export default function HistoryDetailScreen() {
                 commonStyles.textOnSurface,
               ]}
             >
-              {formatKRW(estimatedTotal)}
+              {formatKRW(finalSalePrice)}
             </Text>
           </View>
           <View style={styles.summaryRow}>

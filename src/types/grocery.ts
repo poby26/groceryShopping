@@ -50,6 +50,8 @@ export interface ShoppingList {
   updatedAt: string;
   /** 장보기 완료(정산) 시각 (ISO 8601 문자열, 완료 상태일 때 설정) */
   completedAt?: string;
+  /** 결제 정산 시 사용자가 확정한 최종 판매금액 (미입력 시 체크된 품목 합계 사용) */
+  actualSalePriceTotal?: number;
   /** 결제 정산 시 사용자가 확정한 최종 결제금액 (미입력 시 체크된 품목 합계 사용) */
   actualPaidTotal?: number;
   /** 결제 정산 시 사용자가 확정한 총 할인금액 (미입력 시 체크된 품목 할인 합계 사용) */

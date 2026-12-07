@@ -180,7 +180,7 @@ export default function CreateListScreen() {
       <Card>
         <InputField
           label="장보기 이름"
-          placeholder="예: 주말 마트 장보기"
+          placeholder="예: 이마트, 롯데마트 김포점"
           hint="마트 이름이나 목적을 적어두면 히스토리에서 찾기 쉬워요"
           value={title}
           onChangeText={setTitle}

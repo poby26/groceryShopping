@@ -12,6 +12,7 @@ export function useAppFlow() {
   const router = useRouter();
   const startShopping = useGroceryStore((s) => s.startShopping);
   const completeShopping = useGroceryStore((s) => s.completeShopping);
+  const reopenShopping = useGroceryStore((s) => s.reopenShopping);
 
   /** 지정한 탭 키(`index` | `history`)에 해당하는 탭으로 이동합니다. */
   const switchTab = useCallback(
@@ -77,7 +78,11 @@ export function useAppFlow() {
   const completeShoppingFlow = useCallback(
     (
       listId: string,
-      payload: { actualPaidTotal: number; actualDiscountTotal: number }
+      payload: {
+        actualSalePriceTotal: number;
+        actualPaidTotal: number;
+        actualDiscountTotal: number;
+      }
     ) => {
       completeShopping(listId, payload);
       router.replace({
@@ -86,6 +91,21 @@ export function useAppFlow() {
       });
     },
     [completeShopping, router]
+  );
+
+  /**
+   * 완료된 장보기를 다시 장보는 중(`shopping`) 상태로 되돌린 뒤 장보기 진행 화면으로 전환합니다.
+   * 완료 취소된 영수증 상세 화면이 뒤로가기 스택에 남지 않도록 `replace`로 이동합니다.
+   */
+  const reopenShoppingFlow = useCallback(
+    (listId: string) => {
+      reopenShopping(listId);
+      router.replace({
+        pathname: ROUTES.SHOPPING,
+        params: { id: listId },
+      });
+    },
+    [reopenShopping, router]
   );
 
   /** 완료된 장보기의 영수증 상세 화면으로 이동합니다. */
@@ -122,6 +142,7 @@ export function useAppFlow() {
     openEditList,
     startShoppingFlow,
     completeShoppingFlow,
+    reopenShoppingFlow,
     openHistoryDetail,
     goBack,
     recoverToHome,

@@ -64,6 +64,7 @@ export default function ActiveShoppingScreen() {
         : {
             checkedCount: 0,
             totalCount: 0,
+            checkedSalePriceTotal: 0,
             checkedSubtotal: 0,
             checkedDiscountTotal: 0,
           },
@@ -105,6 +106,10 @@ export default function ActiveShoppingScreen() {
 
   const finalPaidNum = parseNumericInput(paidText);
   const finalDiscountNum = parseNumericInput(discountText);
+  // 자동 합산 모드에서는 체크된 품목의 실제 판매금액 합계를, 수동 보정 모드에서는 결제금액+할인금액을 사용
+  const finalSalePriceNum = manualOverride
+    ? finalPaidNum + finalDiscountNum
+    : summary.checkedSalePriceTotal;
 
   const handleCheckboxPress = (item: ShoppingItem) => {
     if (item.checked) {
@@ -120,6 +125,7 @@ export default function ActiveShoppingScreen() {
       `최종 결제금액 ${formatKRW(finalPaidNum)} (할인 ${formatKRW(finalDiscountNum)})으로 히스토리에 저장됩니다.`,
       () => {
         flow.completeShoppingFlow(list.id, {
+          actualSalePriceTotal: finalSalePriceNum,
           actualPaidTotal: finalPaidNum,
           actualDiscountTotal: finalDiscountNum,
         });

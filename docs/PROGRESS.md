@@ -1,7 +1,7 @@
 # 📋 [오늘장보기] 프로젝트 인수인계 및 진행 내역 지침서 (PROGRESS.md)
 
-> **문서 버전**: v1.5.0  
-> **최종 갱신일**: 2026년 12월 2일  
+> **문서 버전**: v1.7.0  
+> **최종 갱신일**: 2026년 12월 7일  
 > **프로젝트 경로**: `<workspace>/groceryShopping` (예: `d:\workspace\groceryShopping`, `c:\dev\workspace\groceryShopping` 등 PC별 클론 경로)  
 > **Git 원격 저장소**: `https://github.com/poby26/groceryShopping.git` (기본 브랜치: `master`, 로그인 계정: `poby26`)  
 > **문서 목적**: 사무실, 자택 등 서로 다른 PC의 **Antigravity 에이전트**가 프로젝트 컨텍스트를 즉시 100% 복원하여 끊김 없이 작업을 이어가도록 안내하며, **사용자**가 프로젝트 진행 현황과 아키텍처를 한눈에 확인할 수 있도록 지원합니다.
@@ -177,25 +177,33 @@
   - `'연간'` 탭에서도 월별 집계 카드 대신 전체·주간·월간과 동일한 개별 장보기 카드를 표시하도록 통일했습니다.
 - **샘플 데이터 ([`src/data/seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts))**: `ENABLE_SEED_DATA`를 `false`로 전환해 초기 샘플 데이터를 비활성화했습니다.
 
-### ✅ [13단계] 공식 앱 아이콘 제작 및 EAS Android APK 클라우드 빌드 완료
+### ✅ [13단계] 공식 앱 아이콘 제작 및 EAS 빌드 환경 설정 완료
 - [`assets/groceryShopping_icon.jpg`](file:///c:/dev/workspace/groceryShopping/assets/groceryShopping_icon.jpg)를 기반으로 앱 아이콘 및 에셋 PNG(`icon.png` 1024×1024, `android-icon-foreground.png` 안전 영역 72% + 외곽 24px 경계 블렌딩, `android-icon-background.png` `#A7C7A2`, `splash-icon.png` 둥근 모서리 투명 배경, `favicon.png` 48×48)를 생성하고 [`app.json`](file:///c:/dev/workspace/groceryShopping/app.json)에 반영했습니다.
-- [`eas.json`](file:///c:/dev/workspace/groceryShopping/eas.json)을 구성(`preview` 프로필 Android `apk` 빌드)하고, Expo 계정(`poby26`, 프로젝트 `@poby26/oneul-jangbogi`) 연결(`eas init`) 후 첫 번째 Android APK 클라우드 빌드를 완료해 실기기 설치 테스트를 진행했습니다.
+- [`eas.json`](file:///c:/dev/workspace/groceryShopping/eas.json)을 구성(`preview` 프로필 Android `apk` 빌드 등)하고, Expo 계정(`poby26`, 프로젝트 `@poby26/oneul-jangbogi`) 연결(`eas init`)을 완료했습니다.
 
 ### ✅ [14단계] Android 실기 테스트 피드백 반영 (하단 탭 안전 영역 & 입력창 정렬)
 - **하단 탭 바 ([`src/app/tabs/_layout.tsx`](file:///c:/dev/workspace/groceryShopping/src/app/tabs/_layout.tsx))**: `useSafeAreaInsets()`를 적용해 `height: 60 + Math.max(insets.bottom, 8)`, `paddingBottom: Math.max(insets.bottom, 8)`으로 동적 계산하여 Android 하단 시스템 홈 버튼 영역과 겹치는 현상을 해결했습니다.
 - **공통 입력 필드 ([`src/components/ui/InputField.tsx`](file:///c:/dev/workspace/groceryShopping/src/components/ui/InputField.tsx))**: Android `TextInput`에서 고정 `lineHeight(24)`와 `includeFontPadding`으로 인해 placeholder 및 텍스트 상단이 잘리는 문제를 해결했습니다. (`fontFamily`/`fontSize`만 유지, `includeFontPadding: false`, `textAlignVertical: 'center'`, Android `paddingVertical: 0` 적용)
 - `npx tsc --noEmit` 타입 오류 0건을 확인했습니다.
 
-### ✅ [15단계] 2차 Android APK 빌드 및 숫자 입력 UX 개선 완료
-- **2차 Android APK 클라우드 빌드 완료 (`preview`)**: `14단계` 실기 피드백 수정사항(`tabs/_layout.tsx`, `InputField.tsx`)을 반영한 2차 APK 빌드를 완료하고 실기기 재검증을 진행했습니다.
+### ✅ [15단계] 숫자 입력 UX 개선 완료
 - **숫자 입력 선행 `0` 방지 ([`src/utils/format.ts`](file:///c:/dev/workspace/groceryShopping/src/utils/format.ts), [`src/components/ui/InputField.tsx`](file:///c:/dev/workspace/groceryShopping/src/components/ui/InputField.tsx))**: `sanitizeNumericText` 유틸리티를 추가하고 `InputField`의 `numeric` 입력 시 `0500`·`00` 등의 불필요한 선행 `0`과 비숫자 문자를 자동 제거하도록 수정했습니다.
 - **구매 금액 확인 모달 할인금액 초기 표시 개선 ([`src/components/shopping/ItemPriceModal.tsx`](file:///c:/dev/workspace/groceryShopping/src/components/shopping/ItemPriceModal.tsx))**: 할인금액이 `0`일 때 `'0'` 문자열 대신 빈 값(placeholder `'0'`)을 표시하도록 변경해 바로 금액을 입력하기 쉽게 개선했습니다.
 - `npx tsc --noEmit` 타입 오류 0건을 확인했습니다.
 
-### ✅ [16단계] 스플래시 대표 이미지 적용 및 3차 Android APK 빌드 완료
+### ✅ [16단계] 스플래시 화면 대표 이미지 적용 완료
 - **스플래시 대표 이미지 보정 ([`assets/splash-icon.png`](file:///c:/dev/workspace/groceryShopping/assets/splash-icon.png))**: Android 12+ 원형 마스크 규격에 맞춰 `1024×1024` 투명 배경 중앙에 지름 `720px` 원형 배지로 클리핑해 재생성했습니다.
 - **`expo-splash-screen` 플러그인 설정 ([`app.json`](file:///c:/dev/workspace/groceryShopping/app.json))**: `image: "./assets/splash-icon.png"`, `imageWidth: 200`, `resizeMode: "contain"`, `backgroundColor: "#F4FBF4"`를 등록하고 `npx expo config --type public` 및 `npx tsc --noEmit`으로 설정·타입을 검증했습니다.
-- **3차 Android APK 클라우드 빌드 완료 (`preview`)**: 스플래시 대표 이미지 및 `[15단계]` 숫자 입력 개선사항을 반영한 3차 APK 빌드를 완료했습니다.
+
+### ✅ [17단계] 장보기 상세 화면 '완료 취소' 기능 추가 완료
+- **스토어 ([`src/store/useGroceryStore.ts`](file:///c:/dev/workspace/groceryShopping/src/store/useGroceryStore.ts))**: `reopenShopping(listId)` 액션을 추가해 `'completed'` 상태를 `'shopping'`으로 되돌리고 정산 완료 전용 필드(`completedAt`, `actualPaidTotal`, `actualDiscountTotal`)를 초기화하도록 구현했습니다. (품목 체크 상태와 개별 입력 가격은 유지)
+- **중앙 흐름 ([`src/navigation/useAppFlow.ts`](file:///c:/dev/workspace/groceryShopping/src/navigation/useAppFlow.ts))**: `reopenShoppingFlow(listId)`를 추가해 상태 복원 후 `router.replace`로 장보기 진행 화면(`ROUTES.SHOPPING`)으로 즉시 전환하도록 연결했습니다.
+- **히스토리 상세 ([`src/app/history/[id].tsx`](file:///c:/dev/workspace/groceryShopping/src/app/history/[id].tsx))**: 하단 고정 바에 `'완료 취소'` 버튼을 추가하고, `showConfirm` 확인 다이얼로그 후 장보는 중 상태로 복귀하도록 구현했습니다. (`npx tsc --noEmit` 타입 오류 0건 확인)
+
+### ✅ [18단계] 히스토리 상세 영수증 '실제 판매금액' 합계 계산 및 표시 완료
+- **도메인 & 계산 ([`src/types/grocery.ts`](file:///c:/dev/workspace/groceryShopping/src/types/grocery.ts), [`src/utils/calculations.ts`](file:///c:/dev/workspace/groceryShopping/src/utils/calculations.ts))**: `ShoppingList.actualSalePriceTotal` 필드와 `getCheckedItemsSummary().checkedSalePriceTotal`, `getListFinalSalePrice` 계산 함수를 정의했습니다.
+- **정산 저장 & 복원 ([`src/store/useGroceryStore.ts`](file:///c:/dev/workspace/groceryShopping/src/store/useGroceryStore.ts), [`src/navigation/useAppFlow.ts`](file:///c:/dev/workspace/groceryShopping/src/navigation/useAppFlow.ts), [`src/app/shopping/[id].tsx`](file:///c:/dev/workspace/groceryShopping/src/app/shopping/[id].tsx))**: 장보기 완료 시 실제 판매금액 합계(`actualSalePriceTotal`)를 계산·저장하고, 완료 취소(`reopenShopping`) 시 함께 초기화하도록 연결했습니다.
+- **히스토리 상세 ([`src/app/history/[id].tsx`](file:///c:/dev/workspace/groceryShopping/src/app/history/[id].tsx))**: 영수증 요약 카드 첫 번째 행을 `예상 금액`에서 `실제 판매금액`(`getListFinalSalePrice`)으로 변경했습니다. (`npx tsc --noEmit` 타입 오류 0건 확인)
 
 ---
 
@@ -212,10 +220,10 @@
 - [x] `ENABLE_SEED_DATA = false` 전환으로 초기 샘플 데이터 비활성화 ([`src/data/seedData.ts`](file:///c:/dev/workspace/groceryShopping/src/data/seedData.ts))
 - 최초 빈 상태(Empty State) UX 점검 후 필요 시 `seedData.ts` 파일 최종 삭제 정리
 
-### 🎯 [3순위] Android / iOS 실기기 테스트 및 배포 빌드 준비
+### 🎯 [3순위] Android / iOS 배포 빌드 준비
 - [x] `assets/` 내 공식 앱 아이콘(`icon.png`, `android-icon-*`) 및 스플래시 이미지 커스터마이징
-- [x] `eas.json` 구성 및 EAS Build(`npx eas-cli@latest build`)를 통한 Android APK 1~3차 빌드 검증
-- 3차 APK 실기기 최종 확인 및 추후 스토어 배포용 AAB·iOS 빌드 진행
+- [x] `eas.json` 구성 및 EAS 프로젝트(`@poby26/oneul-jangbogi`) 연결 완료
+- 추후 스토어 배포용 Android AAB·iOS 빌드(`npx eas-cli@latest build`) 진행
 
 ### 🎯 [4순위] 서버/클라우드 동기화 기능 검토 (추후 과제)
 - 기기 간 장보기 목록·지출 이력 동기화 및 백업이 필요해질 경우 백엔드 API 또는 클라우드 DB 연동 설계
@@ -245,11 +253,16 @@ npm run android
 npm run ios
 ```
 
-### 3) 타입 체크 및 번들 검증 (작업 완료 시 필수)
+### 3) 타입 체크, 번들 검증 및 수동 APK 빌드
 ```bash
 npx tsc --noEmit
 npx expo export --platform web --output-dir .expo-verify-web
 npx expo export --platform android --output-dir .expo-verify-and
+
+# 실기 테스트용 Android APK 수동 빌드 (EAS preview 프로필)
+npm run build:apk          # 타입 체크 후 APK 빌드 시작 및 완료 대기 (QR/링크 출력)
+npm run build:apk:nowait   # 타입 체크 후 업로드만 완료하고 즉시 터미널 복귀
+npm run build:status       # 최근 5건 빌드 상태 및 APK 다운로드 링크 조회
 ```
 
 ### 4) 다중 PC(사무실·집·노트북) 양방향 Git 동기화 흐름

@@ -71,23 +71,28 @@ interface GroceryState {
   /** 체크된 품목을 미구매 상태로 되돌립니다 (기존 입력 금액 기록은 유지하여 재체크 시 복원). */
   uncheckItem: (listId: string, itemId: string) => void;
 
-  /** 결제 정산 섹션의 실제 결제금액/할인금액을 중간 저장합니다. */
+  /** 결제 정산 섹션의 실제 판매금액/결제금액/할인금액을 중간 저장합니다. */
   updateSettlement: (
     listId: string,
     payload: {
+      actualSalePriceTotal?: number;
       actualPaidTotal: number;
       actualDiscountTotal: number;
     }
   ) => void;
 
-  /** 장보기를 완료(`completed`) 처리하고 최종 결제/할인 금액과 완료 시각을 기록합니다. */
+  /** 장보기를 완료(`completed`) 처리하고 최종 판매/결제/할인 금액과 완료 시각을 기록합니다. */
   completeShopping: (
     listId: string,
     payload: {
+      actualSalePriceTotal: number;
       actualPaidTotal: number;
       actualDiscountTotal: number;
     }
   ) => void;
+
+  /** 완료(`completed`)된 장보기를 다시 장보는 중(`shopping`) 상태로 되돌립니다. */
+  reopenShopping: (listId: string) => void;
 
   /** 저장된 모든 장보기 목록을 비웁니다 (초기화 용도). */
   clearAllLists: () => void;
@@ -241,6 +246,9 @@ export const useGroceryStore = create<GroceryState>()(
             list.id === listId
               ? {
                   ...list,
+                  ...(typeof payload.actualSalePriceTotal === 'number'
+                    ? { actualSalePriceTotal: Math.max(0, payload.actualSalePriceTotal) }
+                    : {}),
                   actualPaidTotal: Math.max(0, payload.actualPaidTotal),
                   actualDiscountTotal: Math.max(0, payload.actualDiscountTotal),
                   updatedAt: now,
@@ -258,9 +266,29 @@ export const useGroceryStore = create<GroceryState>()(
               ? {
                   ...list,
                   status: 'completed',
+                  actualSalePriceTotal: Math.max(0, payload.actualSalePriceTotal),
                   actualPaidTotal: Math.max(0, payload.actualPaidTotal),
                   actualDiscountTotal: Math.max(0, payload.actualDiscountTotal),
                   completedAt: now,
+                  updatedAt: now,
+                }
+              : list
+          ),
+        }));
+      },
+
+      reopenShopping: (listId) => {
+        const now = new Date().toISOString();
+        set((state) => ({
+          lists: state.lists.map((list) =>
+            list.id === listId && list.status === 'completed'
+              ? {
+                  ...list,
+                  status: 'shopping',
+                  completedAt: undefined,
+                  actualSalePriceTotal: undefined,
+                  actualPaidTotal: undefined,
+                  actualDiscountTotal: undefined,
                   updatedAt: now,
                 }
               : list

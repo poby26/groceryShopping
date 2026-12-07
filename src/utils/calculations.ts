@@ -43,17 +43,24 @@ export function getListEstimatedTotal(list: ShoppingList): number {
   return list.items.reduce((sum, item) => sum + getItemEstimatedTotal(item), 0);
 }
 
+/** 목록 내 모든 품목의 총 판매 금액을 합산합니다. */
+export function getListItemSalePriceTotal(list: ShoppingList): number {
+  return list.items.reduce((sum, item) => sum + getItemSalePrice(item), 0);
+}
+
 /**
  * 장보기 진행 화면에서 현재까지 체크된 품목의 개수, 구매 합계, 할인 합계를 집계합니다.
  */
 export function getCheckedItemsSummary(list: ShoppingList) {
   let checkedCount = 0;
+  let checkedSalePriceTotal = 0;
   let checkedSubtotal = 0;
   let checkedDiscountTotal = 0;
 
   for (const item of list.items) {
     if (item.checked) {
       checkedCount += 1;
+      checkedSalePriceTotal += getItemSalePrice(item);
       checkedSubtotal += getItemFinalPrice(item);
       checkedDiscountTotal += getItemDiscount(item);
     }
@@ -62,9 +69,18 @@ export function getCheckedItemsSummary(list: ShoppingList) {
   return {
     checkedCount,
     totalCount: list.items.length,
+    checkedSalePriceTotal,
     checkedSubtotal,
     checkedDiscountTotal,
   };
+}
+
+/** 목록의 최종 상품금액을 반환합니다 (정산 입력값이 우선, 없으면 체크된 품목 판매금액 합계) */
+export function getListFinalSalePrice(list: ShoppingList): number {
+  if (typeof list.actualSalePriceTotal === 'number') {
+    return Math.max(0, list.actualSalePriceTotal);
+  }
+  return getCheckedItemsSummary(list).checkedSalePriceTotal;
 }
 
 /** 목록의 최종 결제금액을 반환합니다 (정산 입력값이 우선, 없으면 체크된 품목 합계). */
